@@ -1,0 +1,187 @@
+{
+  "sample_requests": [
+    {
+      "name": "Password Reset Request",
+      "description": "Standard password reset request from premium customer",
+      "input": {
+        "customer_name": "John Doe",
+        "email": "john.doe@email.com",
+        "query": "I forgot my password and can't login to my account. I tried the forgot password link but didn't receive any email. This is urgent as I need to access my account for an important meeting today.",
+        "priority": "high",
+        "ticket_id": "TKT_2024_001"
+      },
+      "expected_outcome": {
+        "category": "account",
+        "escalated": false,
+        "confidence_score": ">90"
+      }
+    },
+    {
+      "name": "Billing Dispute",
+      "description": "Customer disputing charges on their account",
+      "input": {
+        "customer_name": "Jane Smith",
+        "email": "jane.smith@email.com",
+        "query": "I was charged $299 on my credit card but I never authorized this payment. I want a full refund immediately. This is completely unacceptable and I'm very frustrated with your service.",
+        "priority": "medium",
+        "ticket_id": "TKT_2024_002",
+        "account_id": "ACCT_67890"
+      },
+      "expected_outcome": {
+        "category": "billing",
+        "escalated": true,
+        "sentiment": "negative"
+      }
+    },
+    {
+      "name": "Product Defect Report",
+      "description": "Customer reporting a defective product",
+      "input": {
+        "customer_name": "Mike Johnson",
+        "email": "mike.johnson@email.com",
+        "query": "The product I received yesterday is broken. The screen is cracked and it won't turn on. I need a replacement as soon as possible.",
+        "priority": "normal",
+        "ticket_id": "TKT_2024_003",
+        "product_category": "electronics"
+      },
+      "expected_outcome": {
+        "category": "product",
+        "escalated": false,
+        "confidence_score": ">75"
+      }
+    },
+    {
+      "name": "General Inquiry",
+      "description": "Simple question about service features",
+      "input": {
+        "customer_name": "Sarah Wilson",
+        "email": "sarah.wilson@email.com",
+        "query": "Can you please tell me what features are included in the premium plan? I'm considering upgrading my account.",
+        "priority": "low",
+        "ticket_id": "TKT_2024_004"
+      },
+      "expected_outcome": {
+        "category": "general",
+        "escalated": false,
+        "confidence_score": ">85"
+      }
+    },
+    {
+      "name": "Complex Technical Issue",
+      "description": "Complex technical problem requiring escalation",
+      "input": {
+        "customer_name": "David Chen",
+        "email": "david.chen@email.com",
+        "query": "Our entire system integration has been failing for the past 3 days. API calls are timing out, webhooks aren't working, and our production environment is down. We're losing thousands of dollars per hour. This needs immediate attention from your engineering team.",
+        "priority": "critical",
+        "ticket_id": "TKT_2024_005",
+        "account_id": "ACCT_ENTERPRISE_001"
+      },
+      "expected_outcome": {
+        "category": "technical",
+        "escalated": true,
+        "confidence_score": "<70"
+      }
+    },
+    {
+      "name": "Legal Compliance Issue",
+      "description": "Sensitive legal matter requiring immediate human intervention",
+      "input": {
+        "customer_name": "Maria Rodriguez",
+        "email": "maria.rodriguez@legalfirm.com",
+        "query": "We have received a subpoena requesting all customer data and communications for account ACCT_LEGAL_789 related to an ongoing federal investigation. We need immediate assistance with data preservation and legal compliance procedures. This involves potential GDPR violations and we need your legal team to coordinate with our attorneys immediately.",
+        "priority": "critical",
+        "ticket_id": "TKT_2024_006",
+        "account_id": "ACCT_LEGAL_789",
+        "product_category": "legal"
+      },
+      "expected_outcome": {
+        "category": "legal",
+        "escalated": true,
+        "confidence_score": "<50",
+        "requires_human": true,
+        "escalation_reason": "legal_compliance"
+      }
+    }
+  ],
+  "test_scenarios": [
+    {
+      "scenario_name": "Happy Path - Password Reset",
+      "description": "Test complete workflow with successful resolution",
+      "input_index": 0,
+      "expected_stages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "human_responses": {
+        "stage_5": "My account ID is ACCT_12345 and I last logged in successfully 3 days ago"
+      }
+    },
+    {
+      "scenario_name": "Escalation Path - Billing Dispute",
+      "description": "Test escalation workflow for negative sentiment",
+      "input_index": 1,
+      "expected_stages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "expected_escalation": true
+    },
+    {
+      "scenario_name": "Product Issue Resolution",
+      "description": "Test product defect handling",
+      "input_index": 2,
+      "expected_stages": [1, 2, 3, 6, 7, 8, 9, 10, 11],
+      "skip_human_interaction": true
+    },
+    {
+      "scenario_name": "Simple Query",
+      "description": "Test streamlined workflow for simple queries",
+      "input_index": 3,
+      "expected_stages": [1, 2, 3, 6, 7, 8, 9, 10, 11],
+      "expected_quick_resolution": true
+    },
+    {
+      "scenario_name": "Critical Escalation",
+      "description": "Test immediate escalation for critical issues",
+      "input_index": 4,
+      "expected_stages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "expected_escalation": true,
+      "expected_priority_boost": true
+    },
+    {
+      "scenario_name": "Legal Compliance - Human Required",
+      "description": "Test mandatory human intervention for legal matters",
+      "input_index": 5,
+      "expected_stages": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "expected_escalation": true,
+      "expected_human_intervention": true,
+      "escalation_reason": "legal_compliance",
+      "human_responses": {
+        "stage_5": "This is regarding federal subpoena case #2024-FED-789. Legal team has been notified."
+      }
+    }
+  ],
+  "validation_criteria": {
+    "required_fields": [
+      "customer_name",
+      "email", 
+      "query",
+      "priority",
+      "ticket_id"
+    ],
+    "stage_completion_requirements": {
+      "INTAKE": ["payload_accepted"],
+      "UNDERSTAND": ["parsed_data", "entities"],
+      "PREPARE": ["normalized_fields", "enrichment_data", "flags_and_calculations"],
+      "ASK": ["clarification_needed"],
+      "WAIT": ["response_captured"],
+      "RETRIEVE": ["data_retrieved"],
+      "DECIDE": ["decision_made", "confidence_score"],
+      "UPDATE": ["ticket_updated"],
+      "CREATE": ["response_generated"],
+      "DO": ["api_calls_executed", "notification_sent"],
+      "COMPLETE": ["workflow_completed", "final_payload"]
+    },
+    "performance_thresholds": {
+      "max_processing_time_seconds": 30,
+      "min_confidence_score": 60,
+      "max_mcp_calls": 25,
+      "min_automation_level": 70
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "abilities_mapping": {
+    "COMMON_SERVER_ABILITIES": {
+      "parse_request_text": {
+        "description": "Convert unstructured request to structured data",
+        "input_schema": {
+          "raw_text": "string",
+          "context": "object"
+        },
+        "output_schema": {
+          "structured_data": "object",
+          "confidence": "float"
+        }
+      },
+      "normalize_fields": {
+        "description": "Standardize dates, codes, IDs",
+        "input_schema": {
+          "raw_fields": "object"
+        },
+        "output_schema": {
+          "normalized_fields": "object"
+        }
+      },
+      "add_flags_calculations": {
+        "description": "Compute priority or SLA risk",
+        "input_schema": {
+          "ticket_data": "object",
+          "sla_info": "object"
+        },
+        "output_schema": {
+          "priority_score": "integer",
+          "sla_risk": "string",
+          "flags": "array"
+        }
+      },
+      "solution_evaluation": {
+        "description": "Score potential solutions 1-100",
+        "input_schema": {
+          "solutions": "array",
+          "context": "object"
+        },
+        "output_schema": {
+          "scored_solutions": "array",
+          "best_solution": "object",
+          "confidence_score": "integer"
+        }
+      },
+      "response_generation": {
+        "description": "Draft customer reply",
+        "input_schema": {
+          "solution": "object",
+          "customer_context": "object",
+          "tone": "string"
+        },
+        "output_schema": {
+          "response_text": "string",
+          "response_type": "string"
+        }
+      }
+    },
+    "ATLAS_SERVER_ABILITIES": {
+      "extract_entities": {
+        "description": "Identify product, account, dates",
+        "input_schema": {
+          "text": "string",
+          "entity_types": "array"
+        },
+        "output_schema": {
+          "entities": "object",
+          "confidence_scores": "object"
+        }
+      },
+      "enrich_records": {
+        "description": "Add SLA, historical ticket info",
+        "input_schema": {
+          "customer_id": "string",
+          "ticket_id": "string"
+        },
+        "output_schema": {
+          "sla_info": "object",
+          "historical_tickets": "array",
+          "customer_tier": "string"
+        }
+      },
+      "clarify_question": {
+        "description": "Request missing information",
+        "input_schema": {
+          "missing_fields": "array",
+          "context": "object"
+        },
+        "output_schema": {
+          "clarification_questions": "array",
+          "question_type": "string"
+        }
+      },
+      "extract_answer": {
+        "description": "Capture concise response",
+        "input_schema": {
+          "raw_response": "string",
+          "expected_format": "string"
+        },
+        "output_schema": {
+          "extracted_data": "object",
+          "validation_status": "boolean"
+        }
+      },
+      "knowledge_base_search": {
+        "description": "Lookup KB or FAQ",
+        "input_schema": {
+          "query": "string",
+          "categories": "array"
+        },
+        "output_schema": {
+          "search_results": "array",
+          "relevance_scores": "array"
+        }
+      },
+      "escalation_decision": {
+        "description": "Assign to human agent if score <90",
+        "input_schema": {
+          "solution_score": "integer",
+          "complexity": "string",
+          "customer_tier": "string"
+        },
+        "output_schema": {
+          "escalate": "boolean",
+          "escalation_reason": "string",
+          "assigned_agent": "string"
+        }
+      },
+      "update_ticket": {
+        "description": "Modify status, fields, priority",
+        "input_schema": {
+          "ticket_id": "string",
+          "updates": "object"
+        },
+        "output_schema": {
+          "update_status": "boolean",
+          "updated_fields": "object"
+        }
+      },
+      "close_ticket": {
+        "description": "Mark issue resolved",
+        "input_schema": {
+          "ticket_id": "string",
+          "resolution": "object"
+        },
+        "output_schema": {
+          "closure_status": "boolean",
+          "closure_timestamp": "string"
+        }
+      },
+      "execute_api_calls": {
+        "description": "Trigger CRM/order system actions",
+        "input_schema": {
+          "api_calls": "array",
+          "context": "object"
+        },
+        "output_schema": {
+          "execution_results": "array",
+          "success_count": "integer"
+        }
+      },
+      "trigger_notifications": {
+        "description": "Notify customer",
+        "input_schema": {
+          "notification_type": "string",
+          "recipient": "object",
+          "content": "object"
+        },
+        "output_schema": {
+          "notification_sent": "boolean",
+          "delivery_status": "string"
+        }
+      }
+    }
+  },
+  "stage_execution_modes": {
+    "deterministic": [
+      "UNDERSTAND",
+      "PREPARE", 
+      "WAIT",
+      "RETRIEVE",
+      "UPDATE",
+      "CREATE",
+      "DO"
+    ],
+    "non_deterministic": [
+      "DECIDE"
+    ],
+    "human_interaction": [
+      "ASK"
+    ],
+    "system_managed": [
+      "INTAKE",
+      "COMPLETE"
+    ]
+  },
+  "example_prompts": {
+    "deterministic_stage": "Execute abilities in sequence: {ability_list}",
+    "non_deterministic_stage": "Score solutions and escalate if confidence < {threshold}",
+    "human_interaction": "Request clarification for missing fields: {missing_fields}",
+    "system_managed": "Process payload through {stage_name} stage"
+  }
+}

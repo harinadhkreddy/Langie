@@ -1,0 +1,17 @@
+# Core LangGraph and LangChain dependencies (simplified for demo)
+# Note: In a real implementation, you would install actual LangGraph
+# For this demo, we'll create a simplified version
+
+# Utility dependencies
+pydantic>=2.0.0
+pyyaml>=6.0
+typing-extensions>=4.0.0
+
+# Logging and monitoring
+rich>=13.0.0
+
+# Data handling
+python-dateutil>=2.8.0
+
+# Development and testing
+pytest>=7.0.0

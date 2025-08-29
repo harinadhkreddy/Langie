@@ -1,0 +1,183 @@
+# LangGraph Customer Support Agent Configuration
+agent:
+  name: "Langie"
+  description: "Structured and logical Lang Graph Agent for customer support workflows"
+  version: "1.0.0"
+
+# Input Schema Definition
+input_schema:
+  required_fields:
+    - customer_name
+    - email
+    - query
+    - priority
+    - ticket_id
+  optional_fields:
+    - account_id
+    - product_category
+    - previous_tickets
+
+# Workflow Stages Configuration
+stages:
+  1:
+    name: "INTAKE"
+    emoji: "📥"
+    mode: "entry_point"
+    description: "Accept incoming request payload"
+    abilities:
+      - accept_payload
+    mcp_server: null
+    
+  2:
+    name: "UNDERSTAND"
+    emoji: "🧠"
+    mode: "deterministic"
+    description: "Parse request text and extract entities"
+    abilities:
+      - parse_request_text
+      - extract_entities
+    mcp_routing:
+      parse_request_text: "COMMON"
+      extract_entities: "ATLAS"
+    
+  3:
+    name: "PREPARE"
+    emoji: "🛠️"
+    mode: "deterministic"
+    description: "Normalize fields, enrich records, add calculations"
+    abilities:
+      - normalize_fields
+      - enrich_records
+      - add_flags_calculations
+    mcp_routing:
+      normalize_fields: "COMMON"
+      enrich_records: "ATLAS"
+      add_flags_calculations: "COMMON"
+    
+  4:
+    name: "ASK"
+    emoji: "❓"
+    mode: "human_interaction"
+    description: "Request missing information from human"
+    abilities:
+      - clarify_question
+    mcp_routing:
+      clarify_question: "ATLAS"
+    
+  5:
+    name: "WAIT"
+    emoji: "⏳"
+    mode: "deterministic"
+    description: "Capture and store human response"
+    abilities:
+      - extract_answer
+      - store_answer
+    mcp_routing:
+      extract_answer: "ATLAS"
+      store_answer: "STATE_MANAGEMENT"
+    
+  6:
+    name: "RETRIEVE"
+    emoji: "📚"
+    mode: "deterministic"
+    description: "Search knowledge base and store data"
+    abilities:
+      - knowledge_base_search
+      - store_data
+    mcp_routing:
+      knowledge_base_search: "ATLAS"
+      store_data: "STATE_MANAGEMENT"
+    
+  7:
+    name: "DECIDE"
+    emoji: "⚖️"
+    mode: "non_deterministic"
+    description: "Evaluate solutions and make escalation decisions"
+    abilities:
+      - solution_evaluation
+      - escalation_decision
+      - update_payload
+    mcp_routing:
+      solution_evaluation: "COMMON"
+      escalation_decision: "ATLAS"
+      update_payload: "STATE_MANAGEMENT"
+    decision_threshold: 90
+    
+  8:
+    name: "UPDATE"
+    emoji: "🔄"
+    mode: "deterministic"
+    description: "Update and close tickets"
+    abilities:
+      - update_ticket
+      - close_ticket
+    mcp_routing:
+      update_ticket: "ATLAS"
+      close_ticket: "ATLAS"
+    
+  9:
+    name: "CREATE"
+    emoji: "✍️"
+    mode: "deterministic"
+    description: "Generate customer response"
+    abilities:
+      - response_generation
+    mcp_routing:
+      response_generation: "COMMON"
+    
+  10:
+    name: "DO"
+    emoji: "🏃"
+    mode: "deterministic"
+    description: "Execute API calls and trigger notifications"
+    abilities:
+      - execute_api_calls
+      - trigger_notifications
+    mcp_routing:
+      execute_api_calls: "ATLAS"
+      trigger_notifications: "ATLAS"
+    
+  11:
+    name: "COMPLETE"
+    emoji: "✅"
+    mode: "output_point"
+    description: "Output final structured payload"
+    abilities:
+      - output_payload
+    mcp_server: null
+
+# MCP Server Configuration
+mcp_servers:
+  ATLAS:
+    description: "External system interactions server"
+    host: "localhost"
+    port: 8001
+    capabilities:
+      - external_api_calls
+      - knowledge_base_access
+      - crm_integration
+      - notification_services
+      
+  COMMON:
+    description: "Internal processing server"
+    host: "localhost"
+    port: 8002
+    capabilities:
+      - text_processing
+      - data_normalization
+      - calculations
+      - response_generation
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "structured"
+  include_stage_transitions: true
+  include_ability_calls: true
+  include_state_changes: true
+
+# Demo Configuration
+demo:
+  timeout_seconds: 30
+  mock_human_responses: true
+  sample_data_path: "demo/sample_inputs.json"
